@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suite de Dados de Teste PT — Gerador e Validador</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono para os dígitos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200 selection:bg-emerald-500 selection:text-white">
+
+    <!-- Cabeçalho Minimalista -->
+    <header class="w-full max-w-3xl mx-auto px-4 pt-6 pb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <!-- Bandeira / Ícone estilizado de Portugal -->
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-red-600 flex items-center justify-center shadow-sm shrink-0">
+                <span class="text-white font-bold text-xs tracking-tighter">PT</span>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">Gerador PT <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 ml-1">QA Suite</span></h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">NIF, CC, IBAN, NISS, Cartões, SNS, CP &amp; Matrículas</p>
+            </div>
+        </div>
+
+        <!-- Botão Alternar Tema (Claro / Escuro) -->
+        <button id="theme-toggle" type="button" aria-label="Alternar tema" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm">
+            <!-- Ícone Sol (Modo Escuro ativo) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <!-- Ícone Lua (Modo Claro ativo) -->
+            <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="w-full max-w-3xl mx-auto px-4 py-3 flex-grow flex flex-col gap-5">
+        
+        <!-- Navegação Principal por Categorias -->
+        <nav aria-label="Ferramentas de Teste" class="flex flex-wrap gap-1.5 p-1.5 bg-slate-200/70 dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+            <button type="button" data-tool="nif" class="tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                NIF
+            </button>
+            <button type="button" data-tool="cc" class="tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                Cartão Cidadão
+            </button>
+            <button type="button" data-tool="iban" class="tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                IBAN PT50
+            </button>
+            <button type="button" data-tool="niss" class="tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                NISS
+            </button>
+            <button type="button" data-tool="card" class="tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                Cartão Crédito
+            </button>
+            <button type="button" data-tool="outros" class="tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                Outros PT
+            </button>
+        </nav>
+
+        <!-- Sub-navegação Modo: Gerador vs Validador (para NIF, CC, IBAN, NISS, Cartão Crédito) -->
+        <div id="mode-switcher-container" class="flex items-center justify-between gap-3">
+            <div class="inline-flex p-1 bg-slate-200/60 dark:bg-slate-900/90 rounded-xl border border-slate-200/50 dark:border-slate-800">
+                <button id="mode-btn-gen" type="button" class="py-1.5 px-4 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow-sm">
+                    Gerador
+                </button>
+                <button id="mode-btn-val" type="button" class="py-1.5 px-4 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                    Validador
+                </button>
+            </div>
+
+            <!-- Botão Rápido: Gerar em Lote (5) -->
+            <button id="btn-bulk-generate" type="button" class="py-1.5 px-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                </svg>
+                Gerar em Lote (5)
+            </button>
+        </div>
+
+        <!-- Painel de Geração em Lote (Colapsável) -->
+        <div id="bulk-panel" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 id="bulk-title" class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Lote de 5 Registos Gerados</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Pronto para copiar e colar em folhas de cálculo ou scripts.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-copy-all-bulk" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                        Copiar Todos
+                    </button>
+                    <button id="btn-close-bulk" type="button" aria-label="Fechar lote" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="bulk-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- FERRAMENTA 1: NIF (GERADOR & VALIDADOR)                             -->
+        <!-- =================================================================== -->
+        <section id="tool-nif-gen" class="tool-view flex flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                <span id="current-nif-type" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 mb-4">
+                    Pessoa singular
+                </span>
+
+                <div class="w-full py-3 flex items-center justify-center">
+                    <button id="nif-display-btn" type="button" title="Clique para copiar" class="font-mono text-4xl sm:text-5xl md:text-6xl font-bold tracking-wider text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors focus:outline-none">
+                        <span id="nif-display">245 819 302</span>
+                    </button>
+                </div>
+
+                <div class="mt-2 mb-6 flex items-center justify-center gap-2">
+                    <label class="inline-flex items-center cursor-pointer select-none text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300">
+                        <input id="format-spaces" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 mr-2 w-4 h-4 bg-slate-100 dark:bg-slate-800">
+                        Formatar com espaços (XXX XXX XXX)
+                    </label>
+                </div>
+
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Gerar Novo NIF
+                    </button>
+
+                    <button id="btn-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2 border border-slate-200/80 dark:border-slate-700">
+                        <svg id="copy-icon" class="w-5 h-5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <svg id="check-icon" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span id="copy-text">Copiar NIF</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <label for="prefix-selector" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                    Tipo de Entidade / Prefixo
+                </label>
+                <div class="relative">
+                    <select id="prefix-selector" class="w-full appearance-none rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3 pl-4 pr-10 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer">
+                        <option value="random">Aleatório (Prefixos mais comuns: 1, 2, 5, 6, 9)</option>
+                        <option value="1-2" selected>1 ou 2 — Pessoa singular</option>
+                        <option value="3">3 — Pessoa singular (não residente / casos específicos)</option>
+                        <option value="5">5 — Pessoa coletiva (Empresa / Sociedade)</option>
+                        <option value="6">6 — Administração Pública</option>
+                        <option value="7">7 — Outras entidades (70, 71, 72, 74, 75, 77, 78, 79)</option>
+                        <option value="8">8 — Empresário em nome individual (obsoleto)</option>
+                        <option value="9">9 — Pessoa coletiva irregular / Condomínios (90, 91, 98, 99)</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+                <p id="prefix-description" class="text-xs text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed">
+                    Gera números iniciados por 1 ou 2, atribuídos a cidadãos nacionais e residentes em Portugal.
+                </p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Histórico Recente (Sessão)
+                    </h2>
+                    <button id="btn-clear-history" type="button" class="text-xs font-medium text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors">
+                        Limpar histórico
+                    </button>
+                </div>
+                <div id="history-list" class="flex flex-col divide-y divide-slate-100 dark:divide-slate-800/80 max-h-56 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <section id="tool-nif-val" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Verificar Validade de NIF</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                    Introduza um número de 9 dígitos para verificar o dígito de controlo (Módulo 11) e identificar o tipo de entidade.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input id="validator-input" type="text" inputmode="numeric" maxlength="14" placeholder="Ex: 501 442 600" 
+                            class="w-full font-mono text-lg sm:text-xl tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3.5 px-4 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                        <button id="btn-clear-input" type="button" title="Limpar campo" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <button id="btn-validate" type="button" class="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all shrink-0">Validar</button>
+                </div>
+
+                <div id="validation-result" class="mt-6 hidden rounded-xl p-4 border transition-all">
+                    <div class="flex items-start gap-3.5">
+                        <div id="validation-icon-container" class="p-2 rounded-lg shrink-0 mt-0.5"></div>
+                        <div class="flex-grow">
+                            <h3 id="validation-title" class="text-sm font-bold"></h3>
+                            <p id="validation-message" class="text-xs mt-1 leading-relaxed"></p>
+                            <div id="validation-details" class="mt-3 pt-3 border-t border-current/10 grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <span class="opacity-70 block">Tipo de Entidade:</span>
+                                    <span id="val-detail-type" class="font-semibold"></span>
+                                </div>
+                                <div>
+                                    <span class="opacity-70 block">Dígito de Controlo:</span>
+                                    <span id="val-detail-check" class="font-mono font-semibold"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- FERRAMENTA 2: CARTÃO DE CIDADÃO - CC (GERADOR & VALIDADOR)          -->
+        <!-- =================================================================== -->
+        <section id="tool-cc-gen" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/60 mb-4">
+                    Número de Documento (12 caracteres)
+                </span>
+
+                <div class="w-full py-3 flex items-center justify-center">
+                    <button id="cc-display-btn" type="button" title="Clique para copiar" class="font-mono text-3xl sm:text-5xl font-bold tracking-wider text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors focus:outline-none">
+                        <span id="cc-display">12345678 9 ZZ 0</span>
+                    </button>
+                </div>
+
+                <div class="mt-2 mb-6 flex items-center justify-center gap-2">
+                    <label class="inline-flex items-center cursor-pointer select-none text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300">
+                        <input id="cc-format-spaces" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 mr-2 w-4 h-4 bg-slate-100 dark:bg-slate-800">
+                        Formatar com espaços (XXXXXXXX X AA X)
+                    </label>
+                </div>
+
+                <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6 text-left">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                        <span class="block text-[11px] text-slate-500 dark:text-slate-400">NIC (8 dígitos)</span>
+                        <span id="cc-part-nic" class="font-mono text-sm font-bold text-slate-800 dark:text-slate-200">12345678</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                        <span class="block text-[11px] text-slate-500 dark:text-slate-400">Controlo NIC</span>
+                        <span id="cc-part-nic-check" class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">9</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                        <span class="block text-[11px] text-slate-500 dark:text-slate-400">Versão / Emissão</span>
+                        <span id="cc-part-version" class="font-mono text-sm font-bold text-slate-800 dark:text-slate-200">ZZ</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+                        <span class="block text-[11px] text-slate-500 dark:text-slate-400">Controlo Final</span>
+                        <span id="cc-part-final-check" class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">0</span>
+                    </div>
+                </div>
+
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-cc-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Gerar Novo CC
+                    </button>
+
+                    <button id="btn-cc-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2 border border-slate-200/80 dark:border-slate-700">
+                        <svg id="cc-copy-icon" class="w-5 h-5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <svg id="cc-check-icon" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span id="cc-copy-text">Copiar CC</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Histórico Recente de CC (Sessão)</h2>
+                    <button id="btn-cc-clear-history" type="button" class="text-xs font-medium text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors">Limpar histórico</button>
+                </div>
+                <div id="cc-history-list" class="flex flex-col divide-y divide-slate-100 dark:divide-slate-800/80 max-h-56 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <section id="tool-cc-val" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Verificar Validade de Cartão de Cidadão</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                    Introduza o número de documento de 12 caracteres (ex: <span class="font-mono">12345678 9 ZZ 0</span>) para validar o dígito de controlo do NIC e o dígito de controlo final.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input id="cc-validator-input" type="text" maxlength="16" placeholder="Ex: 12345678 9 ZZ 0" 
+                            class="w-full font-mono text-lg sm:text-xl uppercase tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3.5 px-4 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                        <button id="btn-cc-clear-input" type="button" title="Limpar campo" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <button id="btn-cc-validate" type="button" class="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all shrink-0">Validar</button>
+                </div>
+
+                <div id="cc-validation-result" class="mt-6 hidden rounded-xl p-4 border transition-all">
+                    <div class="flex items-start gap-3.5">
+                        <div id="cc-validation-icon-container" class="p-2 rounded-lg shrink-0 mt-0.5"></div>
+                        <div class="flex-grow">
+                            <h3 id="cc-validation-title" class="text-sm font-bold"></h3>
+                            <p id="cc-validation-message" class="text-xs mt-1 leading-relaxed"></p>
+                            <div id="cc-validation-details" class="mt-3 pt-3 border-t border-current/10 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                                <div>
+                                    <span class="opacity-70 block">NIC (8 dígitos):</span>
+                                    <span id="cc-val-detail-nic" class="font-mono font-semibold"></span>
+                                </div>
+                                <div>
+                                    <span class="opacity-70 block">Controlo NIC (9.º):</span>
+                                    <span id="cc-val-detail-nic-check" class="font-mono font-semibold"></span>
+                                </div>
+                                <div>
+                                    <span class="opacity-70 block">Controlo Final (12.º):</span>
+                                    <span id="cc-val-detail-final-check" class="font-mono font-semibold"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- FERRAMENTA 3: IBAN PORTUGUÊS - PT50 (GERADOR & VALIDADOR)           -->
+        <!-- =================================================================== -->
+        <section id="tool-iban-gen" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                <span id="iban-bank-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 mb-4">
+                    Caixa Geral de Depósitos (0035)
+                </span>
+
+                <div class="w-full py-2 flex items-center justify-center">
+                    <button id="iban-display-btn" type="button" title="Clique para copiar IBAN" class="font-mono text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors focus:outline-none break-all">
+                        <span id="iban-display">PT50 0035 0000 1234 5678 9012 3</span>
+                    </button>
+                </div>
+
+                <!-- Exibição do NIB correspondente (21 dígitos) -->
+                <div class="mt-2 mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">NIB (21 dígitos):</span>
+                    <button id="nib-copy-btn" type="button" title="Copiar NIB" class="font-mono text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400">
+                        <span id="nib-display">0035 0000 12345678901 23</span>
+                    </button>
+                </div>
+
+                <div class="mb-6 flex items-center justify-center gap-2">
+                    <label class="inline-flex items-center cursor-pointer select-none text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300">
+                        <input id="iban-format-spaces" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 mr-2 w-4 h-4 bg-slate-100 dark:bg-slate-800">
+                        Formatar em grupos de 4 caracteres
+                    </label>
+                </div>
+
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-iban-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Gerar Novo IBAN
+                    </button>
+
+                    <button id="btn-iban-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2 border border-slate-200/80 dark:border-slate-700">
+                        <span id="iban-copy-text">Copiar IBAN</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seletor de Banco Português -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <label for="iban-bank-selector" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                    Instituição Bancária (Código do Banco)
+                </label>
+                <div class="relative">
+                    <select id="iban-bank-selector" class="w-full appearance-none rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3 pl-4 pr-10 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer">
+                        <option value="random" selected>Aleatório (Bancos Portugueses)</option>
+                        <option value="0035">0035 — Caixa Geral de Depósitos (CGD)</option>
+                        <option value="0033">0033 — Millennium BCP</option>
+                        <option value="0018">0018 — Banco Santander Totta</option>
+                        <option value="0007">0007 — Novo Banco</option>
+                        <option value="0010">0010 — Banco BPI</option>
+                        <option value="0045">0045 — Crédito Agrícola</option>
+                        <option value="0036">0036 — Banco Montepio</option>
+                        <option value="0269">0269 — Bankinter Portugal</option>
+                        <option value="0023">0023 — ActivoBank</option>
+                        <option value="0781">0781 — IGCP / Revolut / Outros</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tool-iban-val" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Verificar Validade de IBAN Português</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                    Valida o código do país (<span class="font-mono">PT50</span>), o comprimento de 25 caracteres, os dígitos de controlo ISO 7064 Mod 97-10 e identifica o banco.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input id="iban-validator-input" type="text" maxlength="32" placeholder="Ex: PT50 0035 0000 1234 5678 9012 3" 
+                            class="w-full font-mono text-base sm:text-lg uppercase tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3.5 px-4 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                    </div>
+                    <button id="btn-iban-validate" type="button" class="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all shrink-0">Validar</button>
+                </div>
+
+                <div id="iban-validation-result" class="mt-6 hidden rounded-xl p-4 border transition-all">
+                    <div class="flex items-start gap-3.5">
+                        <div id="iban-validation-icon" class="p-2 rounded-lg shrink-0 mt-0.5"></div>
+                        <div class="flex-grow">
+                            <h3 id="iban-validation-title" class="text-sm font-bold"></h3>
+                            <p id="iban-validation-message" class="text-xs mt-1 leading-relaxed"></p>
+                            <div id="iban-validation-details" class="mt-3 pt-3 border-t border-current/10 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <span class="opacity-70 block">Instituição Bancária:</span>
+                                    <span id="iban-val-bank" class="font-semibold"></span>
+                                </div>
+                                <div>
+                                    <span class="opacity-70 block">NIB Correspondente:</span>
+                                    <span id="iban-val-nib" class="font-mono font-semibold"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- FERRAMENTA 4: NISS - SEGURANÇA SOCIAL (GERADOR & VALIDADOR)         -->
+        <!-- =================================================================== -->
+        <section id="tool-niss-gen" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                <span id="niss-type-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 mb-4">
+                    Pessoa Singular (11 dígitos)
+                </span>
+
+                <div class="w-full py-3 flex items-center justify-center">
+                    <button id="niss-display-btn" type="button" title="Clique para copiar" class="font-mono text-4xl sm:text-5xl font-bold tracking-wider text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors focus:outline-none">
+                        <span id="niss-display">120 4589 1234</span>
+                    </button>
+                </div>
+
+                <div class="mt-2 mb-6 flex items-center justify-center gap-2">
+                    <label class="inline-flex items-center cursor-pointer select-none text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300">
+                        <input id="niss-format-spaces" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 mr-2 w-4 h-4 bg-slate-100 dark:bg-slate-800">
+                        Formatar com espaços (XXX XXXX XXXX)
+                    </label>
+                </div>
+
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-niss-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Gerar Novo NISS
+                    </button>
+
+                    <button id="btn-niss-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2 border border-slate-200/80 dark:border-slate-700">
+                        <span id="niss-copy-text">Copiar NISS</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <label for="niss-category-selector" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                    Categoria de Beneficiário / Entidade
+                </label>
+                <div class="relative">
+                    <select id="niss-category-selector" class="w-full appearance-none rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3 pl-4 pr-10 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer">
+                        <option value="singular" selected>Pessoa Singular (Prefixo 1)</option>
+                        <option value="coletivo">Pessoa Coletiva / Empresa (Prefixo 2)</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tool-niss-val" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Verificar Validade de NISS</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                    Introduza os 11 dígitos do Número de Identificação da Segurança Social para verificar o algoritmo oficial de controlo (pesos primos 29 a 2).
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input id="niss-validator-input" type="text" inputmode="numeric" maxlength="15" placeholder="Ex: 120 4589 1234" 
+                        class="flex-grow font-mono text-lg sm:text-xl tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3.5 px-4 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                    <button id="btn-niss-validate" type="button" class="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all shrink-0">Validar</button>
+                </div>
+
+                <div id="niss-validation-result" class="mt-6 hidden rounded-xl p-4 border transition-all">
+                    <div class="flex items-start gap-3.5">
+                        <div id="niss-validation-icon" class="p-2 rounded-lg shrink-0 mt-0.5"></div>
+                        <div class="flex-grow">
+                            <h3 id="niss-validation-title" class="text-sm font-bold"></h3>
+                            <p id="niss-validation-message" class="text-xs mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- FERRAMENTA 5: CARTÃO DE CRÉDITO DE TESTE (GERADOR & VALIDADOR)      -->
+        <!-- =================================================================== -->
+        <section id="tool-card-gen" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                
+                <!-- Aviso Sandbox Obrigatório -->
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70 mb-4">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    APENAS PARA TESTES / SANDBOX (LUHN VÁLIDO)
+                </div>
+
+                <!-- Cartão Visual Estilizado -->
+                <div class="w-full max-w-md rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 dark:from-slate-800 dark:to-black text-white p-6 shadow-md border border-slate-700/80 text-left flex flex-col justify-between gap-6 my-2">
+                    <div class="flex items-center justify-between">
+                        <span id="ccard-network-label" class="text-xs font-bold uppercase tracking-widest text-emerald-400">VISA</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 border border-slate-700 px-2 py-0.5 rounded">TEST CARD</span>
+                    </div>
+
+                    <div>
+                        <button id="ccard-number-btn" type="button" title="Clique para copiar número do cartão" class="font-mono text-xl sm:text-2xl font-bold tracking-widest text-white hover:text-emerald-400 transition-colors focus:outline-none">
+                            <span id="ccard-number-display">4532 7562 7962 4581</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                        <div>
+                            <span class="block text-[10px] uppercase text-slate-400">Validade (MM/AA)</span>
+                            <button id="ccard-expiry-btn" type="button" title="Copiar validade" class="font-mono text-sm font-bold hover:text-emerald-400">
+                                <span id="ccard-expiry-display">08/29</span>
+                            </button>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase text-slate-400">CVV / CVC</span>
+                            <button id="ccard-cvv-btn" type="button" title="Copiar CVV" class="font-mono text-sm font-bold hover:text-emerald-400">
+                                <span id="ccard-cvv-display">742</span>
+                            </button>
+                        </div>
+                        <button id="btn-ccard-copy-number" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors">
+                            Copiar Número
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-3 mb-5 flex items-center justify-center gap-2">
+                    <label class="inline-flex items-center cursor-pointer select-none text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300">
+                        <input id="ccard-format-spaces" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 mr-2 w-4 h-4 bg-slate-100 dark:bg-slate-800">
+                        Formatar número com espaços
+                    </label>
+                </div>
+
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-ccard-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Gerar Novo Cartão
+                    </button>
+
+                    <button id="btn-ccard-copy-all" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2 border border-slate-200/80 dark:border-slate-700">
+                        Copiar Dados Completos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seletor de Rede de Pagamento -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <label for="ccard-network-selector" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                    Rede / Bandeira de Pagamento
+                </label>
+                <div class="relative">
+                    <select id="ccard-network-selector" class="w-full appearance-none rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3 pl-4 pr-10 text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all cursor-pointer">
+                        <option value="random" selected>Aleatório (Visa, Mastercard, Amex, Maestro)</option>
+                        <option value="visa">Visa (Prefixo 4, 16 dígitos)</option>
+                        <option value="mastercard">Mastercard (Prefixo 51-55 / 2221-2720, 16 dígitos)</option>
+                        <option value="amex">American Express (Prefixo 34 / 37, 15 dígitos, CVV 4 dígitos)</option>
+                        <option value="maestro">Maestro / Co-badge Multibanco (Prefixo 50 / 67, 16 dígitos)</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tool-card-val" class="tool-view hidden flex-col gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Validador de Cartão (Algoritmo de Luhn)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                    Introduza um número de cartão (13 a 19 dígitos) para verificar a soma de controlo de Luhn e identificar a rede emissora.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input id="ccard-validator-input" type="text" inputmode="numeric" maxlength="23" placeholder="Ex: 4532 7562 7962 4581" 
+                        class="flex-grow font-mono text-lg sm:text-xl tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-3.5 px-4 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                    <button id="btn-ccard-validate" type="button" class="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all shrink-0">Validar</button>
+                </div>
+
+                <div id="ccard-validation-result" class="mt-6 hidden rounded-xl p-4 border transition-all">
+                    <div class="flex items-start gap-3.5">
+                        <div id="ccard-validation-icon" class="p-2 rounded-lg shrink-0 mt-0.5"></div>
+                        <div class="flex-grow">
+                            <h3 id="ccard-validation-title" class="text-sm font-bold"></h3>
+                            <p id="ccard-validation-message" class="text-xs mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- FERRAMENTA 6: OUTROS DADOS PT (SNS, CÓDIGO POSTAL & MATRÍCULAS)     -->
+        <!-- =================================================================== -->
+        <section id="tool-outros" class="tool-view hidden flex-col gap-5">
+            
+            <!-- Sub-separadores de Outros Dados PT -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-900 rounded-xl border border-slate-200/50 dark:border-slate-800">
+                <button type="button" data-subtool="sns" class="subtool-btn py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                    Utente SNS
+                </button>
+                <button type="button" data-subtool="cp" class="subtool-btn py-2 px-3 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                    Código Postal
+                </button>
+                <button type="button" data-subtool="matricula" class="subtool-btn py-2 px-3 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                    Matrículas PT
+                </button>
+            </div>
+
+            <!-- SUB-FERRAMENTA 6A: NÚMERO DE UTENTE SNS -->
+            <div id="subtool-sns" class="subtool-panel flex flex-col gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400 border border-sky-200/60 dark:border-sky-800/60 mb-4">
+                        Serviço Nacional de Saúde (9 dígitos)
+                    </span>
+
+                    <div class="w-full py-3 flex items-center justify-center">
+                        <button id="sns-display-btn" type="button" title="Clique para copiar" class="font-mono text-4xl sm:text-5xl font-bold tracking-wider text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors focus:outline-none">
+                            <span id="sns-display">148 293 015</span>
+                        </button>
+                    </div>
+
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        <button id="btn-sns-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                            Gerar Novo N.º Utente
+                        </button>
+                        <button id="btn-sns-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-all border border-slate-200/80 dark:border-slate-700">
+                            Copiar N.º Utente
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Validador SNS Rápido -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">Validar N.º de Utente SNS</h3>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="sns-validator-input" type="text" inputmode="numeric" maxlength="12" placeholder="Ex: 148 293 015" class="flex-grow font-mono text-base rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-2.5 px-3.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button id="btn-sns-validate" type="button" class="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm">Validar</button>
+                    </div>
+                    <p id="sns-validation-msg" class="hidden mt-3 text-xs font-medium p-3 rounded-xl border"></p>
+                </div>
+            </div>
+
+            <!-- SUB-FERRAMENTA 6B: CÓDIGO POSTAL PORTUGUÊS -->
+            <div id="subtool-cp" class="subtool-panel hidden flex-col gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                    <span id="cp-locality-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60 mb-4">
+                        Lisboa — Distrito de Lisboa
+                    </span>
+
+                    <div class="w-full py-3 flex items-center justify-center">
+                        <button id="cp-display-btn" type="button" title="Clique para copiar" class="font-mono text-4xl sm:text-5xl font-bold tracking-wider text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors focus:outline-none">
+                            <span id="cp-display">1000-001</span>
+                        </button>
+                    </div>
+
+                    <div class="w-full max-w-xs mb-5">
+                        <select id="cp-district-selector" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-2.5 px-3.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="random" selected>Todos os Distritos / Regiões Autónomas</option>
+                            <option value="Lisboa">Lisboa (1000–1999)</option>
+                            <option value="Porto">Porto (4000–4499)</option>
+                            <option value="Braga">Braga (4700–4799)</option>
+                            <option value="Aveiro">Aveiro (3800–3899)</option>
+                            <option value="Coimbra">Coimbra (3000–3099)</option>
+                            <option value="Leiria">Leiria (2400–2499)</option>
+                            <option value="Setúbal">Setúbal (2800–2999)</option>
+                            <option value="Faro">Faro / Algarve (8000–8999)</option>
+                            <option value="Évora">Évora (7000–7099)</option>
+                            <option value="Viseu">Viseu (3500–3599)</option>
+                            <option value="Funchal">Madeira — Funchal (9000–9499)</option>
+                            <option value="Ponta Delgada">Açores — Ponta Delgada (9500–9999)</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="btn-cp-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all">
+                            Gerar Código Postal
+                        </button>
+                        <button id="btn-cp-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-all border border-slate-200/80 dark:border-slate-700">
+                            Copiar Código Postal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Validador Código Postal -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">Validar Formato de Código Postal (XXXX-XXX)</h3>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="cp-validator-input" type="text" maxlength="8" placeholder="Ex: 1000-001" class="flex-grow font-mono text-base rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-2.5 px-3.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button id="btn-cp-validate" type="button" class="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm">Validar</button>
+                    </div>
+                    <p id="cp-validation-msg" class="hidden mt-3 text-xs font-medium p-3 rounded-xl border"></p>
+                </div>
+            </div>
+
+            <!-- SUB-FERRAMENTA 6C: MATRÍCULAS PORTUGUESAS -->
+            <div id="subtool-matricula" class="subtool-panel hidden flex-col gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+                    <span id="mat-era-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 mb-4">
+                        Série Atual (2020 – Presente)
+                    </span>
+
+                    <!-- Chapa de Matrícula Portuguesa Estilizada -->
+                    <button id="mat-display-btn" type="button" title="Clique para copiar matrícula" class="my-3 inline-flex items-stretch rounded-xl overflow-hidden border-2 border-slate-900 dark:border-slate-400 shadow-md bg-white text-slate-950 hover:scale-[1.01] transition-transform focus:outline-none">
+                        <span class="bg-blue-700 text-white px-2.5 py-3 flex flex-col items-center justify-between text-[10px] font-bold">
+                            <span class="w-3.5 h-3.5 rounded-full border border-amber-300 flex items-center justify-center text-[7px] text-amber-300">★</span>
+                            <span>P</span>
+                        </span>
+                        <span id="mat-display" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-widest px-6 py-3 flex items-center">
+                            AA-00-AA
+                        </span>
+                    </button>
+
+                    <div class="w-full max-w-xs mt-3 mb-5">
+                        <select id="mat-era-selector" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-2.5 px-3.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="current" selected>AA-00-AA (2020 – Atual)</option>
+                            <option value="2005">00-AA-00 (2005 – 2020)</option>
+                            <option value="1992">00-00-AA (1992 – 2005)</option>
+                            <option value="1937">AA-00-00 (1937 – 1992)</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="btn-mat-generate" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all">
+                            Gerar Nova Matrícula
+                        </button>
+                        <button id="btn-mat-copy" type="button" class="w-full py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-all border border-slate-200/80 dark:border-slate-700">
+                            Copiar Matrícula
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Validador Matrícula -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">Validar Matrícula Portuguesa</h3>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="mat-validator-input" type="text" maxlength="8" placeholder="Ex: AB-12-CD ou 12-AB-34" class="flex-grow font-mono text-base uppercase rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 py-2.5 px-3.5 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button id="btn-mat-validate" type="button" class="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm">Validar</button>
+                    </div>
+                    <p id="mat-validation-msg" class="hidden mt-3 text-xs font-medium p-3 rounded-xl border"></p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="w-full max-w-3xl mx-auto px-4 py-6 text-center">
+        <p class="text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
+            <strong>Aviso Legal:</strong> Todos os identificadores gerados nesta ferramenta (NIF, Cartão de Cidadão, IBAN, NISS, Cartões de Crédito, N.º Utente SNS, Códigos Postais e Matrículas) são criados aleatoriamente respeitando apenas as regras matemáticas e estruturais oficiais. Destinam-se exclusivamente a testes de software, QA e desenvolvimento em ambiente sandbox.
+        </p>
+    </footer>
+
+    <!-- Toast Notification para feedback rápido -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2 z-50">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-msg">Copiado para a área de transferência!</span>
+    </div>
+
+    <script>
+        /**
+         * Suite Completa de Dados de Teste Portugueses (PT-PT)
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elementos Globais ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const iconSun = document.getElementById('icon-sun');
+            const iconMoon = document.getElementById('icon-moon');
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            let toastTimeout = null;
+
+            // Navegação Principal
+            const toolNavBtns = document.querySelectorAll('.tool-nav-btn');
+            const modeSwitcherContainer = document.getElementById('mode-switcher-container');
+            const modeBtnGen = document.getElementById('mode-btn-gen');
+            const modeBtnVal = document.getElementById('mode-btn-val');
+            const toolViews = document.querySelectorAll('.tool-view');
+
+            // Lote (Bulk)
+            const btnBulkGenerate = document.getElementById('btn-bulk-generate');
+            const bulkPanel = document.getElementById('bulk-panel');
+            const bulkTitle = document.getElementById('bulk-title');
+            const bulkList = document.getElementById('bulk-list');
+            const btnCopyAllBulk = document.getElementById('btn-copy-all-bulk');
+            const btnCloseBulk = document.getElementById('btn-close-bulk');
+
+            let activeTool = 'nif'; // 'nif' | 'cc' | 'iban' | 'niss' | 'card' | 'outros'
+            let activeMode = 'gen'; // 'gen' | 'val'
+            let activeSubtool = 'sns'; // 'sns' | 'cp' | 'matricula'
+
+            // --- Utilitários Partilhados ---
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toast.classList.remove('opacity-0');
+                toast.classList.add('opacity-100');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('opacity-100');
+                    toast.classList.add('opacity-0');
+                }, 2200);
+            }
+
+            function copyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {
+                    console.error('Erro ao copiar:', err);
+                }
+                document.body.removeChild(textArea);
+            }
+
+            function randomDigits(length) {
+                let res = '';
+                for (let i = 0; i < length; i++) {
+                    res += Math.floor(Math.random() * 10).toString();
+                }
+                return res;
+            }
+
+            function setSimpleBanner(el, isValid, text) {
+                el.classList.remove('hidden', 'bg-emerald-50', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-800', 'text-emerald-800', 'dark:text-emerald-300', 'bg-red-50', 'dark:bg-red-950/30', 'border-red-200', 'dark:border-red-800', 'text-red-800', 'dark:text-red-300');
+                if (isValid) {
+                    el.classList.add('bg-emerald-50', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-800', 'text-emerald-800', 'dark:text-emerald-300');
+                } else {
+                    el.classList.add('bg-red-50', 'dark:bg-red-950/30', 'border-red-200', 'dark:border-red-800', 'text-red-800', 'dark:text-red-300');
+                }
+                el.textContent = text;
+            }
+
+            // =====================================================================
+            // 1. MÓDULO NIF (GERADOR & VALIDADOR)
+            // =====================================================================
+            const nifDisplay = document.getElementById('nif-display');
+            const nifDisplayBtn = document.getElementById('nif-display-btn');
+            const currentNifType = document.getElementById('current-nif-type');
+            const formatSpacesCheckbox = document.getElementById('format-spaces');
+            const prefixSelector = document.getElementById('prefix-selector');
+            const prefixDescription = document.getElementById('prefix-description');
+            const btnGenerate = document.getElementById('btn-generate');
+            const btnCopy = document.getElementById('btn-copy');
+            const copyIcon = document.getElementById('copy-icon');
+            const checkIcon = document.getElementById('check-icon');
+            const copyText = document.getElementById('copy-text');
+            const historyList = document.getElementById('history-list');
+            const btnClearHistory = document.getElementById('btn-clear-history');
+
+            const validatorInput = document.getElementById('validator-input');
+            const btnClearInput = document.getElementById('btn-clear-input');
+            const btnValidate = document.getElementById('btn-validate');
+            const validationResult = document.getElementById('validation-result');
+            const validationIconContainer = document.getElementById('validation-icon-container');
+            const validationTitle = document.getElementById('validation-title');
+            const validationMessage = document.getElementById('validation-message');
+            const validationDetails = document.getElementById('validation-details');
+            const valDetailType = document.getElementById('val-detail-type');
+            const valDetailCheck = document.getElementById('val-detail-check');
+
+            let currentRawNif = '';
+            let history = [];
+            let copyTimeout = null;
+
+            const PREFIX_INFO = {
+                'random': 'Gera números utilizando os prefixos mais habituais no dia a dia (1, 2, 5, 6 e 9).',
+                '1-2': 'Gera números iniciados por 1 ou 2, atribuídos a cidadãos nacionais e residentes em Portugal.',
+                '3': 'Gera números iniciados por 3, atribuídos a pessoas singulares (não residentes ou casos específicos).',
+                '5': 'Gera números iniciados por 5, atribuídos a pessoas coletivas (empresas, sociedades comerciais, associações).',
+                '6': 'Gera números iniciados por 6, atribuídos a organismos da Administração Pública central, regional ou local.',
+                '7': 'Gera números iniciados por 70, 71, 72, 74, 75, 77, 78 ou 79 (heranças indivisas, não residentes coletivos, fundos, etc.).',
+                '8': 'Gera números iniciados por 8 (antigo prefixo para empresários em nome individual, atualmente obsoleto mas matematicamente válido).',
+                '9': 'Gera números iniciados por 90, 91, 98 ou 99 (condomínios, sociedades irregulares, não residentes sem estabelecimento).'
+            };
+
+            const VALID_SINGLE_PREFIXES = ['1', '2', '3', '5', '6', '8'];
+            const VALID_DOUBLE_PREFIXES = ['45', '70', '71', '72', '74', '75', '77', '78', '79', '90', '91', '98', '99'];
+
+            function getEntityType(nif) {
+                if (!nif || nif.length < 2) return 'Desconhecido';
+                const p1 = nif[0];
+                const p2 = nif.substring(0, 2);
+                if (p1 === '1' || p1 === '2') return 'Pessoa singular';
+                if (p1 === '3') return 'Pessoa singular (não residente / específico)';
+                if (p2 === '45') return 'Pessoa singular (não residente)';
+                if (p1 === '5') return 'Pessoa coletiva (Empresa)';
+                if (p1 === '6') return 'Administração Pública';
+                if (['70', '74', '75'].includes(p2)) return 'Herança indivisa';
+                if (p2 === '71') return 'Não residente coletivo';
+                if (p2 === '72') return 'Fundo de investimento';
+                if (['77', '78', '79'].includes(p2)) return 'Outras entidades / Regime excecional';
+                if (p1 === '8') return 'Empresário em nome individual (obsoleto)';
+                if (['90', '91'].includes(p2)) return 'Condomínio / Sociedade irregular';
+                if (['98', '99'].includes(p2)) return 'Não residente / Sociedade civil sem personalidade';
+                return 'Prefixo não reconhecido';
+            }
+
+            function isValidPrefix(nif) {
+                return VALID_SINGLE_PREFIXES.includes(nif[0]) || VALID_DOUBLE_PREFIXES.includes(nif.substring(0, 2));
+            }
+
+            function calculateCheckDigit(first8Digits) {
+                let sum = 0;
+                for (let i = 0; i < 8; i++) {
+                    sum += parseInt(first8Digits[i], 10) * (9 - i);
+                }
+                const remainder = sum % 11;
+                return (remainder === 0 || remainder === 1) ? 0 : (11 - remainder);
+            }
+
+            function generateNIF(option = '1-2') {
+                let prefix = '';
+                if (option === 'random') {
+                    const common = ['1', '2', '5', '6', '90', '91', '98', '99'];
+                    prefix = common[Math.floor(Math.random() * common.length)];
+                } else if (option === '1-2') {
+                    prefix = Math.random() < 0.5 ? '1' : '2';
+                } else if (option === '7') {
+                    const p7 = ['70', '71', '72', '74', '75', '77', '78', '79'];
+                    prefix = p7[Math.floor(Math.random() * p7.length)];
+                } else if (option === '9') {
+                    const p9 = ['90', '91', '98', '99'];
+                    prefix = p9[Math.floor(Math.random() * p9.length)];
+                } else {
+                    prefix = option;
+                }
+                const first8 = prefix + randomDigits(8 - prefix.length);
+                return first8 + calculateCheckDigit(first8).toString();
+            }
+
+            function formatNIF(rawNif, withSpaces) {
+                if (!withSpaces) return rawNif;
+                return `${rawNif.slice(0, 3)} ${rawNif.slice(3, 6)} ${rawNif.slice(6, 9)}`;
+            }
+
+            function handleGenerateNewNIF() {
+                currentRawNif = generateNIF(prefixSelector.value);
+                currentNifType.textContent = getEntityType(currentRawNif);
+                nifDisplay.textContent = formatNIF(currentRawNif, formatSpacesCheckbox.checked);
+                resetCopyButton();
+                history.unshift({
+                    nif: currentRawNif,
+                    type: getEntityType(currentRawNif),
+                    time: new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                });
+                if (history.length > 15) history.pop();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                if (history.length === 0) {
+                    historyList.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">Ainda não foram gerados NIFs nesta sessão.</p>`;
+                    return;
+                }
+                const withSpaces = formatSpacesCheckbox.checked;
+                historyList.innerHTML = history.map(item => {
+                    const formatted = formatNIF(item.nif, withSpaces);
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3">
+                                <span class="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">${formatted}</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">${item.type}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] text-slate-400 hidden sm:inline">${item.time}</span>
+                                <button type="button" data-copy-val="${formatted}" class="quick-copy-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:text-slate-300 dark:hover:text-emerald-400 transition-colors">Copiar</button>
+                            </div>
+                        </div>`;
+                }).join('');
+                historyList.querySelectorAll('.quick-copy-btn').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        const val = e.currentTarget.getAttribute('data-copy-val');
+                        copyToClipboard(val);
+                        showToast(`NIF ${val} copiado!`);
+                    });
+                });
+            }
+
+            function triggerMainCopy() {
+                const textToCopy = nifDisplay.textContent;
+                copyToClipboard(textToCopy);
+                copyIcon.classList.add('hidden');
+                checkIcon.classList.remove('hidden');
+                copyText.textContent = 'Copiado!';
+                showToast(`NIF ${textToCopy} copiado!`);
+                clearTimeout(copyTimeout);
+                copyTimeout = setTimeout(resetCopyButton, 2000);
+            }
+
+            function resetCopyButton() {
+                copyIcon.classList.remove('hidden');
+                checkIcon.classList.add('hidden');
+                copyText.textContent = 'Copiar NIF';
+            }
+
+            function validateUserNIF() {
+                const cleaned = validatorInput.value.replace(/\D/g, '');
+                if (cleaned.length === 0) {
+                    validationResult.classList.add('hidden');
+                    return;
+                }
+                validationResult.classList.remove('hidden');
+                if (cleaned.length !== 9) {
+                    setValidationUI(false, 'Comprimento inválido', `O NIF deve ter exatamente 9 algarismos (introduziu ${cleaned.length}).`, false);
+                    return;
+                }
+                const entityType = getEntityType(cleaned);
+                if (!isValidPrefix(cleaned)) {
+                    setValidationUI(false, 'Prefixo inválido', `O prefixo "${cleaned.substring(0, 2)}" não corresponde a nenhuma categoria válida da Autoridade Tributária.`, true, 'Prefixo desconhecido', 'N/A');
+                    return;
+                }
+                const expectedCheck = calculateCheckDigit(cleaned.substring(0, 8));
+                const providedCheck = parseInt(cleaned[8], 10);
+                if (expectedCheck === providedCheck) {
+                    setValidationUI(true, 'NIF Válido', `O número ${formatNIF(cleaned, true)} é matematicamente válido segundo o algoritmo Módulo 11.`, true, entityType, `${providedCheck} (Correto)`);
+                } else {
+                    setValidationUI(false, 'Dígito de controlo incorreto', `Para os primeiros 8 dígitos (${cleaned.substring(0, 8)}), o dígito de controlo esperado é ${expectedCheck}, mas foi introduzido ${providedCheck}.`, true, entityType, `${providedCheck} (Esperado: ${expectedCheck})`);
+                }
+            }
+
+            function setValidationUI(isValid, title, message, showDetails, typeText = '', checkText = '') {
+                validationResult.className = 'mt-6 rounded-xl p-4 border transition-all ';
+                validationIconContainer.className = 'p-2 rounded-lg shrink-0 mt-0.5 ';
+                if (isValid) {
+                    validationResult.classList.add('bg-emerald-50/80', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-800/80', 'text-emerald-900', 'dark:text-emerald-200');
+                    validationIconContainer.classList.add('bg-emerald-100', 'dark:bg-emerald-900/60', 'text-emerald-600', 'dark:text-emerald-400');
+                    validationIconContainer.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                } else {
+                    validationResult.classList.add('bg-red-50/80', 'dark:bg-red-950/30', 'border-red-200', 'dark:border-red-800/80', 'text-red-900', 'dark:text-red-200');
+                    validationIconContainer.classList.add('bg-red-100', 'dark:bg-red-900/60', 'text-red-600', 'dark:text-red-400');
+                    validationIconContainer.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                }
+                validationTitle.textContent = title;
+                validationMessage.textContent = message;
+                if (showDetails) {
+                    validationDetails.classList.remove('hidden');
+                    valDetailType.textContent = typeText;
+                    valDetailCheck.textContent = checkText;
+                } else {
+                    validationDetails.classList.add('hidden');
+                }
+            }
+
+            // =====================================================================
+            // 2. MÓDULO CARTÃO DE CIDADÃO (CC)
+            // =====================================================================
+            const ccDisplay = document.getElementById('cc-display');
+            const ccDisplayBtn = document.getElementById('cc-display-btn');
+            const ccFormatSpacesCheckbox = document.getElementById('cc-format-spaces');
+            const ccPartNic = document.getElementById('cc-part-nic');
+            const ccPartNicCheck = document.getElementById('cc-part-nic-check');
+            const ccPartVersion = document.getElementById('cc-part-version');
+            const ccPartFinalCheck = document.getElementById('cc-part-final-check');
+            const btnCcGenerate = document.getElementById('btn-cc-generate');
+            const btnCcCopy = document.getElementById('btn-cc-copy');
+            const ccCopyIcon = document.getElementById('cc-copy-icon');
+            const ccCheckIcon = document.getElementById('cc-check-icon');
+            const ccCopyText = document.getElementById('cc-copy-text');
+            const ccHistoryList = document.getElementById('cc-history-list');
+            const btnCcClearHistory = document.getElementById('btn-cc-clear-history');
+
+            const ccValidatorInput = document.getElementById('cc-validator-input');
+            const btnCcClearInput = document.getElementById('btn-cc-clear-input');
+            const btnCcValidate = document.getElementById('btn-cc-validate');
+            const ccValidationResult = document.getElementById('cc-validation-result');
+            const ccValidationIconContainer = document.getElementById('cc-validation-icon-container');
+            const ccValidationTitle = document.getElementById('cc-validation-title');
+            const ccValidationMessage = document.getElementById('cc-validation-message');
+            const ccValidationDetails = document.getElementById('cc-validation-details');
+            const ccValDetailNic = document.getElementById('cc-val-detail-nic');
+            const ccValDetailNicCheck = document.getElementById('cc-val-detail-nic-check');
+            const ccValDetailFinalCheck = document.getElementById('cc-val-detail-final-check');
+
+            let currentRawCc = '';
+            let ccHistory = [];
+            let ccCopyTimeout = null;
+
+            function getCcCharValue(char) {
+                const code = char.charCodeAt(0);
+                if (code >= 48 && code <= 57) return code - 48;
+                if (code >= 65 && code <= 90) return code - 55;
+                return -1;
+            }
+
+            function calculateCcFinalCheckDigit(first11Chars) {
+                let sum = 0;
+                let doubleDigit = true;
+                for (let i = first11Chars.length - 1; i >= 0; i--) {
+                    let val = getCcCharValue(first11Chars[i]);
+                    if (doubleDigit) {
+                        val *= 2;
+                        if (val >= 10) val -= 9;
+                    }
+                    sum += val;
+                    doubleDigit = !doubleDigit;
+                }
+                const remainder = sum % 10;
+                return remainder === 0 ? 0 : (10 - remainder);
+            }
+
+            function generateCC() {
+                const nic = (Math.floor(Math.random() * 9) + 1).toString() + randomDigits(7);
+                const nicCheck = calculateCheckDigit(nic).toString();
+                const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                const version = alphabet[Math.floor(Math.random() * 26)] + alphabet[Math.floor(Math.random() * 26)];
+                const first11 = nic + nicCheck + version;
+                return first11 + calculateCcFinalCheckDigit(first11).toString();
+            }
+
+            function formatCC(rawCc, withSpaces) {
+                if (!withSpaces) return rawCc;
+                return `${rawCc.slice(0, 8)} ${rawCc.slice(8, 9)} ${rawCc.slice(9, 11)} ${rawCc.slice(11, 12)}`;
+            }
+
+            function handleGenerateNewCC() {
+                currentRawCc = generateCC();
+                ccDisplay.textContent = formatCC(currentRawCc, ccFormatSpacesCheckbox.checked);
+                ccPartNic.textContent = currentRawCc.slice(0, 8);
+                ccPartNicCheck.textContent = currentRawCc.slice(8, 9);
+                ccPartVersion.textContent = currentRawCc.slice(9, 11);
+                ccPartFinalCheck.textContent = currentRawCc.slice(11, 12);
+                resetCcCopyButton();
+                ccHistory.unshift({
+                    cc: currentRawCc,
+                    version: currentRawCc.slice(9, 11),
+                    time: new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                });
+                if (ccHistory.length > 15) ccHistory.pop();
+                renderCcHistory();
+            }
+
+            function renderCcHistory() {
+                if (ccHistory.length === 0) {
+                    ccHistoryList.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">Ainda não foram gerados Cartões de Cidadão nesta sessão.</p>`;
+                    return;
+                }
+                const withSpaces = ccFormatSpacesCheckbox.checked;
+                ccHistoryList.innerHTML = ccHistory.map(item => {
+                    const formatted = formatCC(item.cc, withSpaces);
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3">
+                                <span class="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">${formatted}</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">Versão ${item.version}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] text-slate-400 hidden sm:inline">${item.time}</span>
+                                <button type="button" data-copy-cc="${formatted}" class="cc-history-copy-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:text-slate-300 dark:hover:text-emerald-400 transition-colors">Copiar</button>
+                            </div>
+                        </div>`;
+                }).join('');
+                ccHistoryList.querySelectorAll('.cc-history-copy-btn').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        const val = e.currentTarget.getAttribute('data-copy-cc');
+                        copyToClipboard(val);
+                        showToast(`CC ${val} copiado!`);
+                    });
+                });
+            }
+
+            function triggerCcMainCopy() {
+                const textToCopy = ccDisplay.textContent;
+                copyToClipboard(textToCopy);
+                ccCopyIcon.classList.add('hidden');
+                ccCheckIcon.classList.remove('hidden');
+                ccCopyText.textContent = 'Copiado!';
+                showToast(`CC ${textToCopy} copiado!`);
+                clearTimeout(ccCopyTimeout);
+                ccCopyTimeout = setTimeout(resetCcCopyButton, 2000);
+            }
+
+            function resetCcCopyButton() {
+                ccCopyIcon.classList.remove('hidden');
+                ccCheckIcon.classList.add('hidden');
+                ccCopyText.textContent = 'Copiar CC';
+            }
+
+            function validateUserCC() {
+                const cleaned = ccValidatorInput.value.replace(/\s+/g, '').toUpperCase();
+                if (cleaned.length === 0) {
+                    ccValidationResult.classList.add('hidden');
+                    return;
+                }
+                ccValidationResult.classList.remove('hidden');
+                if (cleaned.length !== 12) {
+                    setCcValidationUI(false, 'Comprimento inválido', `O número de Cartão de Cidadão deve ter exatamente 12 caracteres (introduziu ${cleaned.length}).`, false);
+                    return;
+                }
+                const match = cleaned.match(/^(\d{8})(\d)([A-Z]{2})(\d)$/);
+                if (!match) {
+                    setCcValidationUI(false, 'Estrutura inválida', 'O formato oficial exige 8 dígitos (NIC), 1 dígito de controlo, 2 letras (A-Z) e 1 dígito final (ex: 12345678 9 ZZ 0).', false);
+                    return;
+                }
+                const [, nicPart, nicCheckStr, versionPart, finalCheckStr] = match;
+                const providedNicCheck = parseInt(nicCheckStr, 10);
+                const expectedNicCheck = calculateCheckDigit(nicPart);
+                const isNicCheckValid = providedNicCheck === expectedNicCheck;
+
+                const first11 = nicPart + nicCheckStr + versionPart;
+                const providedFinalCheck = parseInt(finalCheckStr, 10);
+                const expectedFinalCheck = calculateCcFinalCheckDigit(first11);
+                const isFinalCheckValid = providedFinalCheck === expectedFinalCheck;
+
+                const nicCheckLabel = isNicCheckValid ? `${providedNicCheck} (Correto)` : `${providedNicCheck} (Esperado: ${expectedNicCheck})`;
+                const finalCheckLabel = isFinalCheckValid ? `${providedFinalCheck} (Correto)` : `${providedFinalCheck} (Esperado: ${expectedFinalCheck})`;
+
+                if (isNicCheckValid && isFinalCheckValid) {
+                    setCcValidationUI(true, 'Número de Cartão de Cidadão Válido', `O documento ${formatCC(cleaned, true)} cumpre ambos os algoritmos oficiais de controlo.`, true, nicPart, nicCheckLabel, finalCheckLabel);
+                } else {
+                    const reason = !isNicCheckValid && !isFinalCheckValid
+                        ? 'Tanto o dígito de controlo do NIC (9.º) como o dígito de controlo final (12.º) estão incorretos.'
+                        : (!isNicCheckValid ? `O 9.º dígito (${providedNicCheck}) não corresponde ao NIC ${nicPart} (esperado: ${expectedNicCheck}).` : `O 12.º dígito (${providedFinalCheck}) falha na verificação de Luhn modificada (esperado: ${expectedFinalCheck}).`);
+                    setCcValidationUI(false, 'Cartão de Cidadão Inválido', reason, true, nicPart, nicCheckLabel, finalCheckLabel);
+                }
+            }
+
+            function setCcValidationUI(isValid, title, message, showDetails, nicText = '', nicCheckText = '', finalCheckText = '') {
+                ccValidationResult.className = 'mt-6 rounded-xl p-4 border transition-all ';
+                ccValidationIconContainer.className = 'p-2 rounded-lg shrink-0 mt-0.5 ';
+                if (isValid) {
+                    ccValidationResult.classList.add('bg-emerald-50/80', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-800/80', 'text-emerald-900', 'dark:text-emerald-200');
+                    ccValidationIconContainer.classList.add('bg-emerald-100', 'dark:bg-emerald-900/60', 'text-emerald-600', 'dark:text-emerald-400');
+                    ccValidationIconContainer.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                } else {
+                    ccValidationResult.classList.add('bg-red-50/80', 'dark:bg-red-950/30', 'border-red-200', 'dark:border-red-800/80', 'text-red-900', 'dark:text-red-200');
+                    ccValidationIconContainer.classList.add('bg-red-100', 'dark:bg-red-900/60', 'text-red-600', 'dark:text-red-400');
+                    ccValidationIconContainer.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                }
+                ccValidationTitle.textContent = title;
+                ccValidationMessage.textContent = message;
+                if (showDetails) {
+                    ccValidationDetails.classList.remove('hidden');
+                    ccValDetailNic.textContent = nicText;
+                    ccValDetailNicCheck.textContent = nicCheckText;
+                    ccValDetailFinalCheck.textContent = finalCheckText;
+                } else {
+                    ccValidationDetails.classList.add('hidden');
+                }
+            }
+
+            // =====================================================================
+            // 3. MÓDULO IBAN PORTUGUÊS (PT50) & NIB
+            // =====================================================================
+            const PT_BANKS = {
+                '0035': 'Caixa Geral de Depósitos (CGD)',
+                '0033': 'Millennium BCP',
+                '0018': 'Banco Santander Totta',
+                '0007': 'Novo Banco',
+                '0010': 'Banco BPI',
+                '0045': 'Crédito Agrícola',
+                '0036': 'Banco Montepio',
+                '0269': 'Bankinter Portugal',
+                '0023': 'ActivoBank',
+                '0781': 'IGCP / Revolut / Outros'
+            };
+
+            const ibanBankBadge = document.getElementById('iban-bank-badge');
+            const ibanDisplay = document.getElementById('iban-display');
+            const ibanDisplayBtn = document.getElementById('iban-display-btn');
+            const nibDisplay = document.getElementById('nib-display');
+            const nibCopyBtn = document.getElementById('nib-copy-btn');
+            const ibanFormatSpaces = document.getElementById('iban-format-spaces');
+            const ibanBankSelector = document.getElementById('iban-bank-selector');
+            const btnIbanGenerate = document.getElementById('btn-iban-generate');
+            const btnIbanCopy = document.getElementById('btn-iban-copy');
+            const ibanCopyText = document.getElementById('iban-copy-text');
+
+            const ibanValidatorInput = document.getElementById('iban-validator-input');
+            const btnIbanValidate = document.getElementById('btn-iban-validate');
+            const ibanValidationResult = document.getElementById('iban-validation-result');
+            const ibanValidationIcon = document.getElementById('iban-validation-icon');
+            const ibanValidationTitle = document.getElementById('iban-validation-title');
+            const ibanValidationMessage = document.getElementById('iban-validation-message');
+            const ibanValidationDetails = document.getElementById('iban-validation-details');
+            const ibanValBank = document.getElementById('iban-val-bank');
+            const ibanValNib = document.getElementById('iban-val-nib');
+
+            let currentRawIban = '';
+
+            /**
+             * Calcula Módulo 97 para strings numéricas grandes (ISO 7064 Mod 97-10)
+             */
+            function mod97(numericString) {
+                let remainder = 0;
+                for (let i = 0; i < numericString.length; i++) {
+                    remainder = (remainder * 10 + parseInt(numericString[i], 10)) % 97;
+                }
+                return remainder;
+            }
+
+            /**
+             * Gera um IBAN Português válido (PT50 + 21 dígitos de NIB com controlo Módulo 97)
+             */
+            function generatePortugueseIBAN(bankCodeOption = 'random') {
+                const codes = Object.keys(PT_BANKS);
+                const bankCode = bankCodeOption === 'random' ? codes[Math.floor(Math.random() * codes.length)] : bankCodeOption;
+                const branchCode = '0000'; // Em Portugal o balcão no NIB moderno é frequentemente 0000
+                const accountNum = randomDigits(11);
+                const first19Nib = bankCode + branchCode + accountNum;
+                // Dígitos de controlo do NIB: 98 - mod97(first19Nib + "00")
+                const nibCheck = (98 - mod97(first19Nib + '00')).toString().padStart(2, '0');
+                const nib = first19Nib + nibCheck;
+                // Em Portugal o dígito de controlo do IBAN é sempre 50 porque PT -> 2529 e 98 - mod97(nib + "252900") == 50
+                return 'PT50' + nib;
+            }
+
+            function formatIBAN(rawIban, withSpaces) {
+                if (!withSpaces) return rawIban;
+                return rawIban.match(/.{1,4}/g).join(' ');
+            }
+
+            function formatNIB(rawNib) {
+                return `${rawNib.slice(0, 4)} ${rawNib.slice(4, 8)} ${rawNib.slice(8, 19)} ${rawNib.slice(19, 21)}`;
+            }
+
+            function handleGenerateNewIBAN() {
+                currentRawIban = generatePortugueseIBAN(ibanBankSelector.value);
+                const bankCode = currentRawIban.slice(4, 8);
+                ibanBankBadge.textContent = `${PT_BANKS[bankCode] || 'Instituição Bancária'} (${bankCode})`;
+                ibanDisplay.textContent = formatIBAN(currentRawIban, ibanFormatSpaces.checked);
+                nibDisplay.textContent = formatNIB(currentRawIban.slice(4));
+            }
+
+            function validateUserIBAN() {
+                const cleaned = ibanValidatorInput.value.replace(/\s+/g, '').toUpperCase();
+                if (!cleaned) {
+                    ibanValidationResult.classList.add('hidden');
+                    return;
+                }
+                ibanValidationResult.classList.remove('hidden');
+
+                if (!cleaned.startsWith('PT')) {
+                    setIbanValidationUI(false, 'País inválido', 'O IBAN português deve iniciar pelas letras "PT".', false);
+                    return;
+                }
+                if (cleaned.length !== 25 || !/^PT\d{23}$/.test(cleaned)) {
+                    setIbanValidationUI(false, 'Estrutura ou comprimento inválido', `O IBAN português exige "PT" seguido de 23 dígitos (total 25 caracteres; introduziu ${cleaned.length}).`, false);
+                    return;
+                }
+
+                // ISO 7064 Mod 97-10: mover os 4 primeiros caracteres para o fim e substituir PT por 2529
+                const rearranged = cleaned.slice(4) + '2529' + cleaned.slice(2, 4);
+                const isValid = mod97(rearranged) === 1;
+                const nib = cleaned.slice(4);
+                const bankCode = nib.slice(0, 4);
+                const bankName = PT_BANKS[bankCode] ? `${PT_BANKS[bankCode]} (${bankCode})` : `Código Banco ${bankCode}`;
+
+                if (isValid) {
+                    setIbanValidationUI(true, 'IBAN Português Válido', `O IBAN ${formatIBAN(cleaned, true)} passou na verificação ISO 7064 Módulo 97-10.`, true, bankName, formatNIB(nib));
+                } else {
+                    setIbanValidationUI(false, 'Dígitos de Controlo Inválidos', 'A soma de controlo Módulo 97 não corresponde a 1. Verifique os dígitos do IBAN/NIB.', true, bankName, formatNIB(nib));
+                }
+            }
+
+            function setIbanValidationUI(isValid, title, message, showDetails, bankText = '', nibText = '') {
+                ibanValidationResult.className = 'mt-6 rounded-xl p-4 border transition-all ';
+                ibanValidationIcon.className = 'p-2 rounded-lg shrink-0 mt-0.5 ';
+                if (isValid) {
+                    ibanValidationResult.classList.add('bg-emerald-50/80', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-800/80', 'text-emerald-900', 'dark:text-emerald-200');
+                    ibanValidationIcon.classList.add('bg-emerald-100', 'dark:bg-emerald-900/60', 'text-emerald-600', 'dark:text-emerald-400');
+                    ibanValidationIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                } else {
+                    ibanValidationResult.classList.add('bg-red-50/80', 'dark:bg-red-950/30', 'border-red-200', 'dark:border-red-800/80', 'text-red-900', 'dark:text-red-200');
+                    ibanValidationIcon.classList.add('bg-red-100', 'dark:bg-red-900/60', 'text-red-600', 'dark:text-red-400');
+                    ibanValidationIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                }
+                ibanValidationTitle.textContent = title;
+                ibanValidationMessage.textContent = message;
+                if (showDetails) {
+                    ibanValidationDetails.classList.remove('hidden');
+                    ibanValBank.textContent = bankText;
+                    ibanValNib.textContent = nibText;
+                } else {
+                    ibanValidationDetails.classList.add('hidden');
+                }
+            }
+
+            // =====================================================================
+            // 4. MÓDULO NISS - SEGURANÇA SOCIAL (11 DÍGITOS)
+            // =====================================================================
+            const nissTypeBadge = document.getElementById('niss-type-badge');
+            const nissDisplay = document.getElementById('niss-display');
+            const nissDisplayBtn = document.getElementById('niss-display-btn');
+            const nissFormatSpaces = document.getElementById('niss-format-spaces');
+            const nissCategorySelector = document.getElementById('niss-category-selector');
+            const btnNissGenerate = document.getElementById('btn-niss-generate');
+            const btnNissCopy = document.getElementById('btn-niss-copy');
+            const nissValidatorInput = document.getElementById('niss-validator-input');
+            const btnNissValidate = document.getElementById('btn-niss-validate');
+            const nissValidationResult = document.getElementById('niss-validation-result');
+            const nissValidationIcon = document.getElementById('niss-validation-icon');
+            const nissValidationTitle = document.getElementById('niss-validation-title');
+            const nissValidationMessage = document.getElementById('niss-validation-message');
+
+            let currentRawNiss = '';
+            const NISS_WEIGHTS = [29, 23, 19, 17, 13, 11, 7, 5, 3, 2];
+
+            function calculateNissCheckDigit(first10) {
+                let sum = 0;
+                for (let i = 0; i < 10; i++) {
+                    sum += parseInt(first10[i], 10) * NISS_WEIGHTS[i];
+                }
+                return 9 - (sum % 10);
+            }
+
+            function generateNISS(category = 'singular') {
+                const prefix = category === 'coletivo' ? '2' : '1';
+                const first10 = prefix + randomDigits(9);
+                return first10 + calculateNissCheckDigit(first10).toString();
+            }
+
+            function formatNISS(rawNiss, withSpaces) {
+                if (!withSpaces) return rawNiss;
+                return `${rawNiss.slice(0, 3)} ${rawNiss.slice(3, 7)} ${rawNiss.slice(7, 11)}`;
+            }
+
+            function handleGenerateNewNISS() {
+                const cat = nissCategorySelector.value;
+                currentRawNiss = generateNISS(cat);
+                nissTypeBadge.textContent = cat === 'coletivo' ? 'Pessoa Coletiva / Empresa (11 dígitos)' : 'Pessoa Singular (11 dígitos)';
+                nissDisplay.textContent = formatNISS(currentRawNiss, nissFormatSpaces.checked);
+            }
+
+            function validateUserNISS() {
+                const cleaned = nissValidatorInput.value.replace(/\D/g, '');
+                if (!cleaned) {
+                    nissValidationResult.classList.add('hidden');
+                    return;
+                }
+                nissValidationResult.classList.remove('hidden');
+
+                if (cleaned.length !== 11) {
+                    setSimpleValidationBox(nissValidationResult, nissValidationIcon, nissValidationTitle, nissValidationMessage, false, 'Comprimento inválido', `O NISS deve ter exatamente 11 dígitos (introduziu ${cleaned.length}).`);
+                    return;
+                }
+                if (!['1', '2'].includes(cleaned[0])) {
+                    setSimpleValidationBox(nissValidationResult, nissValidationIcon, nissValidationTitle, nissValidationMessage, false, 'Prefixo inválido', 'O NISS português inicia por 1 (Singular) ou 2 (Coletivo).');
+                    return;
+                }
+
+                const expected = calculateNissCheckDigit(cleaned.slice(0, 10));
+                const provided = parseInt(cleaned[10], 10);
+                const entityLabel = cleaned[0] === '1' ? 'Pessoa Singular' : 'Pessoa Coletiva / Empresa';
+
+                if (expected === provided) {
+                    setSimpleValidationBox(nissValidationResult, nissValidationIcon, nissValidationTitle, nissValidationMessage, true, `NISS Válido (${entityLabel})`, `O número ${formatNISS(cleaned, true)} cumpre o algoritmo oficial de controlo da Segurança Social.`);
+                } else {
+                    setSimpleValidationBox(nissValidationResult, nissValidationIcon, nissValidationTitle, nissValidationMessage, false, 'Dígito de controlo incorreto', `O 11.º dígito esperado é ${expected}, mas foi introduzido ${provided}.`);
+                }
+            }
+
+            function setSimpleValidationBox(box, iconEl, titleEl, msgEl, isValid, title, message) {
+                box.className = 'mt-6 rounded-xl p-4 border transition-all ';
+                iconEl.className = 'p-2 rounded-lg shrink-0 mt-0.5 ';
+                if (isValid) {
+                    box.classList.add('bg-emerald-50/80', 'dark:bg-emerald-950/30', 'border-emerald-200', 'dark:border-emerald-800/80', 'text-emerald-900', 'dark:text-emerald-200');
+                    iconEl.classList.add('bg-emerald-100', 'dark:bg-emerald-900/60', 'text-emerald-600', 'dark:text-emerald-400');
+                    iconEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                } else {
+                    box.classList.add('bg-red-50/80', 'dark:bg-red-950/30', 'border-red-200', 'dark:border-red-800/80', 'text-red-900', 'dark:text-red-200');
+                    iconEl.classList.add('bg-red-100', 'dark:bg-red-900/60', 'text-red-600', 'dark:text-red-400');
+                    iconEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                }
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+            }
+
+            // =====================================================================
+            // 5. MÓDULO CARTÃO DE CRÉDITO DE TESTE (LUHN)
+            // =====================================================================
+            const ccardNetworkLabel = document.getElementById('ccard-network-label');
+            const ccardNumberDisplay = document.getElementById('ccard-number-display');
+            const ccardNumberBtn = document.getElementById('ccard-number-btn');
+            const ccardExpiryDisplay = document.getElementById('ccard-expiry-display');
+            const ccardExpiryBtn = document.getElementById('ccard-expiry-btn');
+            const ccardCvvDisplay = document.getElementById('ccard-cvv-display');
+            const ccardCvvBtn = document.getElementById('ccard-cvv-btn');
+            const btnCcardCopyNumber = document.getElementById('btn-ccard-copy-number');
+            const ccardFormatSpaces = document.getElementById('ccard-format-spaces');
+            const ccardNetworkSelector = document.getElementById('ccard-network-selector');
+            const btnCcardGenerate = document.getElementById('btn-ccard-generate');
+            const btnCcardCopyAll = document.getElementById('btn-ccard-copy-all');
+
+            const ccardValidatorInput = document.getElementById('ccard-validator-input');
+            const btnCcardValidate = document.getElementById('btn-ccard-validate');
+            const ccardValidationResult = document.getElementById('ccard-validation-result');
+            const ccardValidationIcon = document.getElementById('ccard-validation-icon');
+            const ccardValidationTitle = document.getElementById('ccard-validation-title');
+            const ccardValidationMessage = document.getElementById('ccard-validation-message');
+
+            let currentCardData = { number: '', expiry: '', cvv: '', network: '' };
+
+            function calculateLuhnCheckDigit(partialDigits) {
+                let sum = 0;
+                let shouldDouble = true;
+                for (let i = partialDigits.length - 1; i >= 0; i--) {
+                    let digit = parseInt(partialDigits[i], 10);
+                    if (shouldDouble) {
+                        digit *= 2;
+                        if (digit > 9) digit -= 9;
+                    }
+                    sum += digit;
+                    shouldDouble = !shouldDouble;
+                }
+                return (10 - (sum % 10)) % 10;
+            }
+
+            function isValidLuhn(cardNumber) {
+                if (!/^\d{13,19}$/.test(cardNumber)) return false;
+                const body = cardNumber.slice(0, -1);
+                const check = parseInt(cardNumber.slice(-1), 10);
+                return calculateLuhnCheckDigit(body) === check;
+            }
+
+            function detectCardNetwork(num) {
+                if (/^4/.test(num)) return 'Visa';
+                if (/^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d{2}|27[01]\d|2720)/.test(num)) return 'Mastercard';
+                if (/^3[47]/.test(num)) return 'American Express';
+                if (/^(50|5[6-9]|6\d)/.test(num)) return 'Maestro / Multibanco Co-badge';
+                return 'Rede Desconhecida';
+            }
+
+            function generateTestCreditCard(networkOption = 'random') {
+                const networks = ['visa', 'mastercard', 'amex', 'maestro'];
+                const net = networkOption === 'random' ? networks[Math.floor(Math.random() * networks.length)] : networkOption;
+
+                let prefix = '4532';
+                let totalLen = 16;
+                let cvvLen = 3;
+                let label = 'VISA';
+
+                if (net === 'visa') {
+                    prefix = '4' + ['532', '916', '716', '024'][Math.floor(Math.random() * 4)];
+                    label = 'VISA';
+                } else if (net === 'mastercard') {
+                    const mcPrefixes = ['51', '52', '53', '54', '55', '2221', '2720'];
+                    prefix = mcPrefixes[Math.floor(Math.random() * mcPrefixes.length)];
+                    label = 'MASTERCARD';
+                } else if (net === 'amex') {
+                    prefix = Math.random() < 0.5 ? '34' : '37';
+                    totalLen = 15;
+                    cvvLen = 4;
+                    label = 'AMERICAN EXPRESS';
+                } else if (net === 'maestro') {
+                    prefix = ['5018', '5020', '6759', '6761'][Math.floor(Math.random() * 4)];
+                    label = 'MAESTRO / MULTIBANCO';
+                }
+
+                const partial = prefix + randomDigits(totalLen - 1 - prefix.length);
+                const number = partial + calculateLuhnCheckDigit(partial).toString();
+                const month = (Math.floor(Math.random() * 12) + 1).toString().padStart(2, '0');
+                const year = (27 + Math.floor(Math.random() * 5)).toString(); // 27 a 31
+                const cvv = randomDigits(cvvLen);
+
+                return { number, expiry: `${month}/${year}`, cvv, network: label };
+            }
+
+            function formatCardNumber(num, withSpaces) {
+                if (!withSpaces) return num;
+                if (num.length === 15) {
+                    return `${num.slice(0, 4)} ${num.slice(4, 10)} ${num.slice(10, 15)}`;
+                }
+                return num.match(/.{1,4}/g).join(' ');
+            }
+
+            function handleGenerateNewCreditCard() {
+                currentCardData = generateTestCreditCard(ccardNetworkSelector.value);
+                ccardNetworkLabel.textContent = currentCardData.network;
+                ccardNumberDisplay.textContent = formatCardNumber(currentCardData.number, ccardFormatSpaces.checked);
+                ccardExpiryDisplay.textContent = currentCardData.expiry;
+                ccardCvvDisplay.textContent = currentCardData.cvv;
+            }
+
+            function validateUserCreditCard() {
+                const cleaned = ccardValidatorInput.value.replace(/\D/g, '');
+                if (!cleaned) {
+                    ccardValidationResult.classList.add('hidden');
+                    return;
+                }
+                ccardValidationResult.classList.remove('hidden');
+
+                if (cleaned.length < 13 || cleaned.length > 19) {
+                    setSimpleValidationBox(ccardValidationResult, ccardValidationIcon, ccardValidationTitle, ccardValidationMessage, false, 'Comprimento inválido', `Um número de cartão deve ter entre 13 e 19 dígitos (introduziu ${cleaned.length}).`);
+                    return;
+                }
+
+                const valid = isValidLuhn(cleaned);
+                const net = detectCardNetwork(cleaned);
+                if (valid) {
+                    setSimpleValidationBox(ccardValidationResult, ccardValidationIcon, ccardValidationTitle, ccardValidationMessage, true, `Cartão Luhn Válido — ${net}`, `O número ${formatCardNumber(cleaned, true)} passa na verificação de Luhn (Módulo 10).`);
+                } else {
+                    setSimpleValidationBox(ccardValidationResult, ccardValidationIcon, ccardValidationTitle, ccardValidationMessage, false, `Falha na Validação de Luhn (${net})`, 'O dígito de controlo final não corresponde à soma de Luhn.');
+                }
+            }
+
+            // =====================================================================
+            // 6. MÓDULO OUTROS DADOS PT (SNS, CÓDIGO POSTAL & MATRÍCULAS)
+            // =====================================================================
+            // 6A. Número de Utente SNS (9 dígitos)
+            const snsDisplay = document.getElementById('sns-display');
+            const snsDisplayBtn = document.getElementById('sns-display-btn');
+            const btnSnsGenerate = document.getElementById('btn-sns-generate');
+            const btnSnsCopy = document.getElementById('btn-sns-copy');
+            const snsValidatorInput = document.getElementById('sns-validator-input');
+            const btnSnsValidate = document.getElementById('btn-sns-validate');
+            const snsValidationMsg = document.getElementById('sns-validation-msg');
+
+            function generateSNS() {
+                const prefix = ['1', '2', '3'][Math.floor(Math.random() * 3)];
+                return prefix + randomDigits(8);
+            }
+
+            function formatSNS(raw) {
+                return `${raw.slice(0, 3)} ${raw.slice(3, 6)} ${raw.slice(6, 9)}`;
+            }
+
+            function handleGenerateSNS() {
+                snsDisplay.textContent = formatSNS(generateSNS());
+            }
+
+            // 6B. Código Postal Português (XXXX-XXX)
+            const cpLocalityBadge = document.getElementById('cp-locality-badge');
+            const cpDisplay = document.getElementById('cp-display');
+            const cpDisplayBtn = document.getElementById('cp-display-btn');
+            const cpDistrictSelector = document.getElementById('cp-district-selector');
+            const btnCpGenerate = document.getElementById('btn-cp-generate');
+            const btnCpCopy = document.getElementById('btn-cp-copy');
+            const cpValidatorInput = document.getElementById('cp-validator-input');
+            const btnCpValidate = document.getElementById('btn-cp-validate');
+            const cpValidationMsg = document.getElementById('cp-validation-msg');
+
+            const CP_REGIONS = [
+                { district: 'Lisboa', label: 'Lisboa — Distrito de Lisboa', prefix: '10', min: 0, max: 99 },
+                { district: 'Porto', label: 'Porto — Distrito do Porto', prefix: '40', min: 0, max: 99 },
+                { district: 'Braga', label: 'Braga — Distrito de Braga', prefix: '47', min: 0, max: 50 },
+                { district: 'Aveiro', label: 'Aveiro — Distrito de Aveiro', prefix: '38', min: 0, max: 50 },
+                { district: 'Coimbra', label: 'Coimbra — Distrito de Coimbra', prefix: '30', min: 0, max: 50 },
+                { district: 'Leiria', label: 'Leiria — Distrito de Leiria', prefix: '24', min: 0, max: 50 },
+                { district: 'Setúbal', label: 'Setúbal — Distrito de Setúbal', prefix: '29', min: 0, max: 50 },
+                { district: 'Faro', label: 'Faro — Distrito de Faro (Algarve)', prefix: '80', min: 0, max: 50 },
+                { district: 'Évora', label: 'Évora — Distrito de Évora', prefix: '70', min: 0, max: 50 },
+                { district: 'Viseu', label: 'Viseu — Distrito de Viseu', prefix: '35', min: 0, max: 50 },
+                { district: 'Funchal', label: 'Funchal — Região Autónoma da Madeira', prefix: '90', min: 0, max: 50 },
+                { district: 'Ponta Delgada', label: 'Ponta Delgada — Região Autónoma dos Açores', prefix: '95', min: 0, max: 50 }
+            ];
+
+            function generatePostalCode(districtOpt = 'random') {
+                const pool = districtOpt === 'random' ? CP_REGIONS : CP_REGIONS.filter(r => r.district === districtOpt);
+                const chosen = pool[Math.floor(Math.random() * pool.length)];
+                const d34 = Math.floor(Math.random() * (chosen.max - chosen.min + 1)).toString().padStart(2, '0');
+                const ext = (Math.floor(Math.random() * 899) + 1).toString().padStart(3, '0');
+                return { code: `${chosen.prefix}${d34}-${ext}`, label: chosen.label };
+            }
+
+            function handleGenerateCP() {
+                const res = generatePostalCode(cpDistrictSelector.value);
+                cpDisplay.textContent = res.code;
+                cpLocalityBadge.textContent = res.label;
+            }
+
+            // 6C. Matrículas Portuguesas
+            const matEraBadge = document.getElementById('mat-era-badge');
+            const matDisplay = document.getElementById('mat-display');
+            const matDisplayBtn = document.getElementById('mat-display-btn');
+            const matEraSelector = document.getElementById('mat-era-selector');
+            const btnMatGenerate = document.getElementById('btn-mat-generate');
+            const btnMatCopy = document.getElementById('btn-mat-copy');
+            const matValidatorInput = document.getElementById('mat-validator-input');
+            const btnMatValidate = document.getElementById('btn-mat-validate');
+            const matValidationMsg = document.getElementById('mat-validation-msg');
+
+            // Letras permitidas nas matrículas portuguesas modernas (exclui K, W, Y em séries antigas, mas usamos letras padrão PT)
+            const PT_PLATE_LETTERS = 'ABCDEFGHJLMNOPQRSTUVXZ';
+
+            function randomPlateLetters() {
+                return PT_PLATE_LETTERS[Math.floor(Math.random() * PT_PLATE_LETTERS.length)] +
+                       PT_PLATE_LETTERS[Math.floor(Math.random() * PT_PLATE_LETTERS.length)];
+            }
+
+            function generatePlate(era = 'current') {
+                const d1 = randomDigits(2);
+                const d2 = randomDigits(2);
+                const l1 = randomPlateLetters();
+                const l2 = randomPlateLetters();
+
+                if (era === 'current') return { plate: `${l1}-${d1}-${l2}`, eraLabel: 'Série Atual (2020 – Presente)' };
+                if (era === '2005') return { plate: `${d1}-${l1}-${d2}`, eraLabel: 'Série 2005 – 2020 (00-AA-00)' };
+                if (era === '1992') return { plate: `${d1}-${d2}-${l1}`, eraLabel: 'Série 1992 – 2005 (00-00-AA)' };
+                return { plate: `${l1}-${d1}-${d2}`, eraLabel: 'Série Clássica 1937 – 1992 (AA-00-00)' };
+            }
+
+            function handleGeneratePlate() {
+                const res = generatePlate(matEraSelector.value);
+                matDisplay.textContent = res.plate;
+                matEraBadge.textContent = res.eraLabel;
+            }
+
+            // =====================================================================
+            // GESTÃO DE NAVEGAÇÃO E GERAÇÃO EM LOTE (BULK)
+            // =====================================================================
+            function updateVisibleView() {
+                toolViews.forEach(v => {
+                    v.classList.add('hidden');
+                    v.classList.remove('flex');
+                });
+
+                if (activeTool === 'outros') {
+                    modeSwitcherContainer.classList.add('hidden');
+                    const el = document.getElementById('tool-outros');
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    modeSwitcherContainer.classList.remove('hidden');
+                    const targetId = `tool-${activeTool}-${activeMode}`;
+                    const el = document.getElementById(targetId);
+                    if (el) {
+                        el.classList.remove('hidden');
+                        el.classList.add('flex');
+                    }
+                }
+            }
+
+            const activeNavClass = 'tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+            const inactiveNavClass = 'tool-nav-btn flex-1 min-w-[85px] py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+            toolNavBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    toolNavBtns.forEach(b => b.className = inactiveNavClass);
+                    btn.className = activeNavClass;
+                    activeTool = btn.getAttribute('data-tool');
+                    bulkPanel.classList.add('hidden');
+                    updateVisibleView();
+                });
+            });
+
+            const activeModeClass = 'py-1.5 px-4 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow-sm';
+            const inactiveModeClass = 'py-1.5 px-4 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+            modeBtnGen.addEventListener('click', () => {
+                activeMode = 'gen';
+                modeBtnGen.className = activeModeClass;
+                modeBtnVal.className = inactiveModeClass;
+                updateVisibleView();
+            });
+
+            modeBtnVal.addEventListener('click', () => {
+                activeMode = 'val';
+                modeBtnVal.className = activeModeClass;
+                modeBtnGen.className = inactiveModeClass;
+                bulkPanel.classList.add('hidden');
+                updateVisibleView();
+            });
+
+            // Gerar em Lote (5 registos)
+            let currentBulkItems = [];
+            btnBulkGenerate.addEventListener('click', () => {
+                currentBulkItems = [];
+                let label = 'Registos';
+
+                if (activeTool === 'nif') {
+                    label = 'NIFs Portugueses';
+                    for (let i = 0; i < 5; i++) currentBulkItems.push(formatNIF(generateNIF(prefixSelector.value), formatSpacesCheckbox.checked));
+                } else if (activeTool === 'cc') {
+                    label = 'Cartões de Cidadão';
+                    for (let i = 0; i < 5; i++) currentBulkItems.push(formatCC(generateCC(), ccFormatSpacesCheckbox.checked));
+                } else if (activeTool === 'iban') {
+                    label = 'IBANs Portugueses';
+                    for (let i = 0; i < 5; i++) currentBulkItems.push(formatIBAN(generatePortugueseIBAN(ibanBankSelector.value), ibanFormatSpaces.checked));
+                } else if (activeTool === 'niss') {
+                    label = 'NISS (Segurança Social)';
+                    for (let i = 0; i < 5; i++) currentBulkItems.push(formatNISS(generateNISS(nissCategorySelector.value), nissFormatSpaces.checked));
+                } else if (activeTool === 'card') {
+                    label = 'Cartões de Crédito de Teste';
+                    for (let i = 0; i < 5; i++) {
+                        const c = generateTestCreditCard(ccardNetworkSelector.value);
+                        currentBulkItems.push(`${formatCardNumber(c.number, ccardFormatSpaces.checked)} | ${c.expiry} | ${c.cvv}`);
+                    }
+                }
+
+                bulkTitle.textContent = `Lote de 5 ${label}`;
+                bulkList.innerHTML = currentBulkItems.map(item => `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+                        <span class="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${item}</span>
+                        <button type="button" data-bulk-copy="${item}" class="bulk-item-copy text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">Copiar</button>
+                    </div>
+                `).join('');
+
+                bulkList.querySelectorAll('.bulk-item-copy').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        const val = e.currentTarget.getAttribute('data-bulk-copy');
+                        copyToClipboard(val);
+                        showToast('Item copiado!');
+                    });
+                });
+
+                bulkPanel.classList.remove('hidden');
+            });
+
+            btnCopyAllBulk.addEventListener('click', () => {
+                copyToClipboard(currentBulkItems.join('\n'));
+                showToast('Todos os 5 registos copiados!');
+            });
+
+            btnCloseBulk.addEventListener('click', () => {
+                bulkPanel.classList.add('hidden');
+            });
+
+            // Sub-separadores de Outros Dados PT
+            const subtoolBtns = document.querySelectorAll('.subtool-btn');
+            const subtoolPanels = document.querySelectorAll('.subtool-panel');
+            const activeSubClass = 'subtool-btn py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+            const inactiveSubClass = 'subtool-btn py-2 px-3 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+            subtoolBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    subtoolBtns.forEach(b => b.className = inactiveSubClass);
+                    btn.className = activeSubClass;
+                    activeSubtool = btn.getAttribute('data-subtool');
+                    subtoolPanels.forEach(p => {
+                        p.classList.add('hidden');
+                        p.classList.remove('flex');
+                    });
+                    const panel = document.getElementById(`subtool-${activeSubtool}`);
+                    panel.classList.remove('hidden');
+                    panel.classList.add('flex');
+                });
+            });
+
+            // --- Event Listeners Específicos ---
+            // NIF
+            btnGenerate.addEventListener('click', handleGenerateNewNIF);
+            btnCopy.addEventListener('click', triggerMainCopy);
+            nifDisplayBtn.addEventListener('click', triggerMainCopy);
+            formatSpacesCheckbox.addEventListener('change', () => {
+                nifDisplay.textContent = formatNIF(currentRawNif, formatSpacesCheckbox.checked);
+                renderHistory();
+            });
+            prefixSelector.addEventListener('change', () => {
+                prefixDescription.textContent = PREFIX_INFO[prefixSelector.value] || '';
+                handleGenerateNewNIF();
+            });
+            btnClearHistory.addEventListener('click', () => { history = []; renderHistory(); });
+            validatorInput.addEventListener('input', () => {
+                btnClearInput.classList.toggle('hidden', validatorInput.value.length === 0);
+                validateUserNIF();
+            });
+            btnValidate.addEventListener('click', validateUserNIF);
+            btnClearInput.addEventListener('click', () => {
+                validatorInput.value = '';
+                btnClearInput.classList.add('hidden');
+                validationResult.classList.add('hidden');
+            });
+
+            // Cartão de Cidadão
+            btnCcGenerate.addEventListener('click', handleGenerateNewCC);
+            btnCcCopy.addEventListener('click', triggerCcMainCopy);
+            ccDisplayBtn.addEventListener('click', triggerCcMainCopy);
+            ccFormatSpacesCheckbox.addEventListener('change', () => {
+                ccDisplay.textContent = formatCC(currentRawCc, ccFormatSpacesCheckbox.checked);
+                renderCcHistory();
+            });
+            btnCcClearHistory.addEventListener('click', () => { ccHistory = []; renderCcHistory(); });
+            ccValidatorInput.addEventListener('input', () => {
+                btnCcClearInput.classList.toggle('hidden', ccValidatorInput.value.length === 0);
+                validateUserCC();
+            });
+            btnCcValidate.addEventListener('click', validateUserCC);
+            btnCcClearInput.addEventListener('click', () => {
+                ccValidatorInput.value = '';
+                btnCcClearInput.classList.add('hidden');
+                ccValidationResult.classList.add('hidden');
+            });
+
+            // IBAN
+            btnIbanGenerate.addEventListener('click', handleGenerateNewIBAN);
+            ibanBankSelector.addEventListener('change', handleGenerateNewIBAN);
+            ibanFormatSpaces.addEventListener('change', () => {
+                ibanDisplay.textContent = formatIBAN(currentRawIban, ibanFormatSpaces.checked);
+            });
+            const copyIbanAction = () => {
+                copyToClipboard(ibanDisplay.textContent);
+                showToast(`IBAN ${ibanDisplay.textContent} copiado!`);
+            };
+            btnIbanCopy.addEventListener('click', copyIbanAction);
+            ibanDisplayBtn.addEventListener('click', copyIbanAction);
+            nibCopyBtn.addEventListener('click', () => {
+                copyToClipboard(nibDisplay.textContent);
+                showToast(`NIB ${nibDisplay.textContent} copiado!`);
+            });
+            ibanValidatorInput.addEventListener('input', validateUserIBAN);
+            btnIbanValidate.addEventListener('click', validateUserIBAN);
+
+            // NISS
+            btnNissGenerate.addEventListener('click', handleGenerateNewNISS);
+            nissCategorySelector.addEventListener('change', handleGenerateNewNISS);
+            nissFormatSpaces.addEventListener('change', () => {
+                nissDisplay.textContent = formatNISS(currentRawNiss, nissFormatSpaces.checked);
+            });
+            const copyNissAction = () => {
+                copyToClipboard(nissDisplay.textContent);
+                showToast(`NISS ${nissDisplay.textContent} copiado!`);
+            };
+            btnNissCopy.addEventListener('click', copyNissAction);
+            nissDisplayBtn.addEventListener('click', copyNissAction);
+            nissValidatorInput.addEventListener('input', validateUserNISS);
+            btnNissValidate.addEventListener('click', validateUserNISS);
+
+            // Cartão Crédito
+            btnCcardGenerate.addEventListener('click', handleGenerateNewCreditCard);
+            ccardNetworkSelector.addEventListener('change', handleGenerateNewCreditCard);
+            ccardFormatSpaces.addEventListener('change', () => {
+                ccardNumberDisplay.textContent = formatCardNumber(currentCardData.number, ccardFormatSpaces.checked);
+            });
+            const copyCardNumAction = () => {
+                copyToClipboard(ccardNumberDisplay.textContent);
+                showToast('Número do cartão copiado!');
+            };
+            ccardNumberBtn.addEventListener('click', copyCardNumAction);
+            btnCcardCopyNumber.addEventListener('click', copyCardNumAction);
+            ccardExpiryBtn.addEventListener('click', () => { copyToClipboard(currentCardData.expiry); showToast(`Validade ${currentCardData.expiry} copiada!`); });
+            ccardCvvBtn.addEventListener('click', () => { copyToClipboard(currentCardData.cvv); showToast(`CVV ${currentCardData.cvv} copiado!`); });
+            btnCcardCopyAll.addEventListener('click', () => {
+                const full = `${ccardNumberDisplay.textContent} | Validade: ${currentCardData.expiry} | CVV: ${currentCardData.cvv} (${currentCardData.network})`;
+                copyToClipboard(full);
+                showToast('Dados completos do cartão copiados!');
+            });
+            ccardValidatorInput.addEventListener('input', validateUserCreditCard);
+            btnCcardValidate.addEventListener('click', validateUserCreditCard);
+
+            // Outros Dados PT (SNS, CP, Matrículas)
+            btnSnsGenerate.addEventListener('click', handleGenerateSNS);
+            const copySnsAction = () => { copyToClipboard(snsDisplay.textContent); showToast(`N.º Utente ${snsDisplay.textContent} copiado!`); };
+            btnSnsCopy.addEventListener('click', copySnsAction);
+            snsDisplayBtn.addEventListener('click', copySnsAction);
+            btnSnsValidate.addEventListener('click', () => {
+                const cleaned = snsValidatorInput.value.replace(/\D/g, '');
+                snsValidationMsg.classList.remove('hidden');
+                if (/^[1-9]\d{8}$/.test(cleaned)) {
+                    setSimpleBanner(snsValidationMsg, true, `✓ Número de Utente SNS válido (${formatSNS(cleaned)} — 9 dígitos).`);
+                } else {
+                    setSimpleBanner(snsValidationMsg, false, '✗ Número de Utente inválido. Deve conter exatamente 9 dígitos e não começar por 0.');
+                }
+            });
+
+            btnCpGenerate.addEventListener('click', handleGenerateCP);
+            cpDistrictSelector.addEventListener('change', handleGenerateCP);
+            const copyCpAction = () => { copyToClipboard(cpDisplay.textContent); showToast(`Código Postal ${cpDisplay.textContent} copiado!`); };
+            btnCpCopy.addEventListener('click', copyCpAction);
+            cpDisplayBtn.addEventListener('click', copyCpAction);
+            btnCpValidate.addEventListener('click', () => {
+                const val = cpValidatorInput.value.trim();
+                cpValidationMsg.classList.remove('hidden');
+                if (/^[1-9]\d{3}-\d{3}$/.test(val)) {
+                    setSimpleBanner(cpValidationMsg, true, `✓ Código Postal ${val} válido no formato oficial português (XXXX-XXX).`);
+                } else {
+                    setSimpleBanner(cpValidationMsg, false, '✗ Formato inválido. Utilize 4 dígitos, hífen e 3 dígitos (ex: 1000-001).');
+                }
+            });
+
+            btnMatGenerate.addEventListener('click', handleGeneratePlate);
+            matEraSelector.addEventListener('change', handleGeneratePlate);
+            const copyMatAction = () => { copyToClipboard(matDisplay.textContent); showToast(`Matrícula ${matDisplay.textContent} copiada!`); };
+            btnMatCopy.addEventListener('click', copyMatAction);
+            matDisplayBtn.addEventListener('click', copyMatAction);
+            btnMatValidate.addEventListener('click', () => {
+                const val = matValidatorInput.value.trim().toUpperCase();
+                matValidationMsg.classList.remove('hidden');
+                let era = null;
+                if (/^[A-Z]{2}-\d{2}-[A-Z]{2}$/.test(val)) era = 'Série Atual (2020 – Presente)';
+                else if (/^\d{2}-[A-Z]{2}-\d{2}$/.test(val)) era = 'Série 2005 – 2020';
+                else if (/^\d{2}-\d{2}-[A-Z]{2}$/.test(val)) era = 'Série 1992 – 2005';
+                else if (/^[A-Z]{2}-\d{2}-\d{2}$/.test(val)) era = 'Série 1937 – 1992';
+
+                if (era) {
+                    setSimpleBanner(matValidationMsg, true, `✓ Matrícula ${val} válida — ${era}.`);
+                } else {
+                    setSimpleBanner(matValidationMsg, false, '✗ Formato inválido. Formatos aceites: AA-00-AA, 00-AA-00, 00-00-AA ou AA-00-00.');
+                }
+            });
+
+            // Gestão de Tema (Claro / Escuro)
+            function initTheme() {
+                const savedTheme = localStorage.getItem('nif-theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                    iconSun.classList.remove('hidden');
+                    iconMoon.classList.add('hidden');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                }
+            }
+
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('nif-theme', isDark ? 'dark' : 'light');
+                iconSun.classList.toggle('hidden', !isDark);
+                iconMoon.classList.toggle('hidden', isDark);
+            });
+
+            // --- Inicialização de Todas as Ferramentas ---
+            initTheme();
+            handleGenerateNewNIF();
+            handleGenerateNewCC();
+            handleGenerateNewIBAN();
+            handleGenerateNewNISS();
+            handleGenerateNewCreditCard();
+            handleGenerateSNS();
+            handleGenerateCP();
+            handleGeneratePlate();
+        });
+    </script>
+</body>
+</html>
